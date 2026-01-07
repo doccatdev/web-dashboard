@@ -1,0 +1,22 @@
+<!doctype html>
+<html>
+<head>
+  <meta charset="utf-8" />
+  <title>Agrimoist Dashboard</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}" />
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+</head>
+<body>
+  <div class="container">
+    <h1>Agrimoist Dashboard</h1>
+    <div class="status">
+      <div>Moisture: <span id="moisture">—</span></div>
+      <div>Pump: <span id="pump">—</span></div>
+      <div>Last update: <span id="last">—</span></div>
+    </div>
+    <canvas id="moistureChart" height="120"></canvas>
+  </div>
+
+  <script src="{{ url_for('static', filename='js/app.js') }}"></script>
+</body>
+</html>

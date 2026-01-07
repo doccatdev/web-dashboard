@@ -1,0 +1,4 @@
+body { font-family: Arial, sans-serif; margin: 20px; background:#fafafa; color:#222; }
+.container { max-width:900px; margin:0 auto; }
+.status { display:flex; gap:20px; margin-bottom:12px; }
+.status div { background:#fff; padding:8px 12px; border-radius:6px; box-shadow:0 1px 3px rgba(0,0,0,0.06); }
