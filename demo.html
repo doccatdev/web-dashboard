@@ -1,0 +1,1586 @@
+<!doctype html>
+<html lang="en">
+
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Agrimoist Dashboard - Demo Simulation</title>
+
+    <!-- Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap"
+        rel="stylesheet">
+
+    <!-- Font Awesome -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" />
+
+    <!-- Chart.js -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.js"></script>
+
+    <style>
+        /* ===================================
+       RESET & BASE STYLES
+       =================================== */
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        :root {
+            /* Colors - Black & White Theme */
+            --bg-primary: #000000;
+            --bg-secondary: #0a0a0a;
+            --bg-card: rgba(20, 20, 20, 0.8);
+            --bg-card-hover: rgba(30, 30, 30, 0.9);
+
+            /* Accent Colors - Kept for Icons Only */
+            --accent-blue: #3b82f6;
+            --accent-cyan: #06b6d4;
+            --accent-green: #10b981;
+            --accent-yellow: #f59e0b;
+            --accent-red: #ef4444;
+            --accent-purple: #8b5cf6;
+
+            /* Gradients - For Icons Only */
+            --gradient-primary: linear-gradient(135deg, #ffffff 0%, #e5e5e5 100%);
+            --gradient-blue: linear-gradient(135deg, #3b82f6 0%, #06b6d4 100%);
+            --gradient-green: linear-gradient(135deg, #10b981 0%, #059669 100%);
+            --gradient-orange: linear-gradient(135deg, #f59e0b 0%, #d97706 100%);
+
+            /* Text Colors - Monochrome */
+            --text-primary: #ffffff;
+            --text-secondary: #a0a0a0;
+            --text-muted: #707070;
+
+            /* Shadows - Subtle */
+            --shadow-sm: 0 2px 8px rgba(0, 0, 0, 0.3);
+            --shadow-md: 0 4px 16px rgba(0, 0, 0, 0.4);
+            --shadow-lg: 0 8px 32px rgba(0, 0, 0, 0.5);
+            --shadow-glow: 0 0 20px rgba(255, 255, 255, 0.1);
+
+            /* Border Radius */
+            --radius-sm: 8px;
+            --radius-md: 12px;
+            --radius-lg: 16px;
+            --radius-xl: 20px;
+
+            /* Transitions */
+            --transition-fast: 0.2s ease;
+            --transition-normal: 0.3s ease;
+            --transition-slow: 0.5s ease;
+        }
+
+        body {
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+            background: var(--bg-primary);
+            color: var(--text-primary);
+            line-height: 1.6;
+            overflow-x: hidden;
+            min-height: 100vh;
+        }
+
+        /* ===================================
+       BACKGROUND EFFECTS
+       =================================== */
+        .bg-gradient {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: radial-gradient(circle at 20% 50%, rgba(255, 255, 255, 0.03) 0%, transparent 50%),
+                radial-gradient(circle at 80% 80%, rgba(255, 255, 255, 0.02) 0%, transparent 50%);
+            z-index: -2;
+            pointer-events: none;
+        }
+
+        .bg-pattern {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background-image:
+                repeating-linear-gradient(0deg, rgba(255, 255, 255, 0.02) 0px, transparent 1px, transparent 40px),
+                repeating-linear-gradient(90deg, rgba(255, 255, 255, 0.02) 0px, transparent 1px, transparent 40px);
+            z-index: -1;
+            pointer-events: none;
+        }
+
+        /* ===================================
+       CONTAINER
+       =================================== */
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+            padding: 0 24px;
+        }
+
+        /* ===================================
+       HEADER
+       =================================== */
+        .header {
+            background: var(--bg-card);
+            backdrop-filter: blur(20px);
+            -webkit-backdrop-filter: blur(20px);
+            border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+            padding: 20px 0;
+            position: sticky;
+            top: 0;
+            z-index: 100;
+            box-shadow: var(--shadow-md);
+        }
+
+        .header-content {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 24px;
+        }
+
+        .logo {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            font-size: 24px;
+            font-weight: 700;
+            color: var(--text-primary);
+        }
+
+        .logo i {
+            font-size: 28px;
+            background: var(--gradient-green);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            animation: pulse 2s ease-in-out infinite;
+        }
+
+        @keyframes pulse {
+
+            0%,
+            100% {
+                opacity: 1;
+            }
+
+            50% {
+                opacity: 0.7;
+            }
+        }
+
+        .header-status {
+            display: flex;
+            align-items: center;
+            gap: 24px;
+        }
+
+        .connection-status {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            padding: 8px 16px;
+            background: rgba(16, 185, 129, 0.1);
+            border: 1px solid rgba(16, 185, 129, 0.3);
+            border-radius: var(--radius-lg);
+            font-size: 14px;
+            font-weight: 500;
+            color: var(--accent-green);
+        }
+
+        .status-dot {
+            width: 8px;
+            height: 8px;
+            background: var(--accent-green);
+            border-radius: 50%;
+            animation: blink 2s ease-in-out infinite;
+        }
+
+        @keyframes blink {
+
+            0%,
+            100% {
+                opacity: 1;
+            }
+
+            50% {
+                opacity: 0.3;
+            }
+        }
+
+        .last-update {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            font-size: 14px;
+            color: var(--text-secondary);
+        }
+
+        .last-update i {
+            color: var(--accent-cyan);
+        }
+
+        /* ===================================
+       MAIN CONTENT
+       =================================== */
+        .main-content {
+            padding: 40px 0;
+            min-height: calc(100vh - 200px);
+        }
+
+        /* ===================================
+       STATS GRID
+       =================================== */
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
+            gap: 24px;
+            margin-bottom: 32px;
+        }
+
+        .stat-card {
+            background: var(--bg-card);
+            backdrop-filter: blur(20px);
+            -webkit-backdrop-filter: blur(20px);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            border-radius: var(--radius-xl);
+            padding: 24px;
+            transition: all var(--transition-normal);
+            position: relative;
+            overflow: hidden;
+        }
+
+        .stat-card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(135deg, rgba(255, 255, 255, 0.05) 0%, transparent 100%);
+            opacity: 0;
+            transition: opacity var(--transition-normal);
+            pointer-events: none;
+        }
+
+        .stat-card:hover {
+            transform: translateY(-4px);
+            box-shadow: var(--shadow-lg);
+            border-color: rgba(255, 255, 255, 0.2);
+        }
+
+        .stat-card:hover::before {
+            opacity: 1;
+        }
+
+        .card-header {
+            display: flex;
+            align-items: center;
+            gap: 16px;
+            margin-bottom: 20px;
+        }
+
+        .card-icon {
+            width: 56px;
+            height: 56px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            border-radius: var(--radius-md);
+            font-size: 24px;
+            position: relative;
+        }
+
+        .moisture-icon {
+            background: var(--gradient-blue);
+            box-shadow: 0 4px 16px rgba(59, 130, 246, 0.3);
+        }
+
+        .pump-icon {
+            background: var(--gradient-green);
+            box-shadow: 0 4px 16px rgba(16, 185, 129, 0.3);
+        }
+
+        .info-icon {
+            background: var(--gradient-orange);
+            box-shadow: 0 4px 16px rgba(245, 158, 11, 0.3);
+        }
+
+        .card-icon i {
+            color: white;
+            filter: drop-shadow(0 2px 4px rgba(0, 0, 0, 0.2));
+        }
+
+        .card-title h3 {
+            font-size: 18px;
+            font-weight: 600;
+            color: var(--text-primary);
+            margin-bottom: 4px;
+        }
+
+        .card-title p {
+            font-size: 13px;
+            color: var(--text-secondary);
+            font-weight: 400;
+        }
+
+        .card-value {
+            margin: 24px 0;
+        }
+
+        .card-value .value {
+            font-size: 48px;
+            font-weight: 700;
+            color: #ffffff;
+            line-height: 1;
+            display: inline-block;
+            text-shadow: 0 2px 8px rgba(255, 255, 255, 0.1);
+        }
+
+        .card-value .unit {
+            font-size: 16px;
+            color: var(--text-muted);
+            margin-left: 8px;
+            font-weight: 500;
+        }
+
+        /* Moisture Card Specific */
+        .moisture-bar {
+            width: 100%;
+            height: 8px;
+            background: rgba(255, 255, 255, 0.05);
+            border-radius: 999px;
+            overflow: hidden;
+            margin-bottom: 12px;
+        }
+
+        .moisture-fill {
+            height: 100%;
+            background: var(--gradient-blue);
+            border-radius: 999px;
+            transition: width var(--transition-slow);
+            box-shadow: 0 0 12px rgba(59, 130, 246, 0.5);
+        }
+
+        .moisture-status {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            font-size: 14px;
+            color: var(--text-secondary);
+        }
+
+        .moisture-status i {
+            color: var(--accent-cyan);
+        }
+
+        /* Pump Card Specific */
+        .pump-status-display {
+            display: flex;
+            align-items: center;
+            gap: 20px;
+        }
+
+        .pump-indicator {
+            width: 64px;
+            height: 64px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            border-radius: 50%;
+            font-size: 28px;
+            background: rgba(255, 255, 255, 0.05);
+            border: 2px solid rgba(255, 255, 255, 0.1);
+            transition: all var(--transition-normal);
+        }
+
+        .pump-indicator i {
+            color: var(--text-muted);
+            transition: all var(--transition-normal);
+        }
+
+        .pump-indicator.active {
+            background: var(--gradient-green);
+            border-color: var(--accent-green);
+            box-shadow: 0 0 24px rgba(16, 185, 129, 0.5);
+            animation: rotate 2s linear infinite;
+        }
+
+        .pump-indicator.active i {
+            color: white;
+        }
+
+        @keyframes rotate {
+            from {
+                transform: rotate(0deg);
+            }
+
+            to {
+                transform: rotate(360deg);
+            }
+        }
+
+        .pump-info {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            font-size: 14px;
+            color: var(--text-secondary);
+        }
+
+        .pump-info i {
+            color: var(--accent-green);
+        }
+
+        /* System Info Card */
+        .card-body {
+            display: flex;
+            flex-direction: column;
+            gap: 16px;
+        }
+
+        .info-item {
+            display: flex;
+            align-items: center;
+            gap: 16px;
+            padding: 12px;
+            background: rgba(255, 255, 255, 0.03);
+            border-radius: var(--radius-md);
+            transition: all var(--transition-fast);
+        }
+
+        .info-item:hover {
+            background: rgba(255, 255, 255, 0.05);
+        }
+
+        .info-item i {
+            font-size: 20px;
+            color: var(--accent-orange);
+            width: 24px;
+            text-align: center;
+        }
+
+        .info-text {
+            display: flex;
+            flex-direction: column;
+            gap: 2px;
+            flex: 1;
+        }
+
+        .info-label {
+            font-size: 12px;
+            color: var(--text-muted);
+            font-weight: 500;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        .info-value {
+            font-size: 15px;
+            color: var(--text-primary);
+            font-weight: 600;
+        }
+
+        /* ===================================
+       CHARTS SECTION
+       =================================== */
+        .charts-section {
+            display: grid;
+            grid-template-columns: 1fr;
+            gap: 24px;
+        }
+
+        .chart-card {
+            background: var(--bg-card);
+            backdrop-filter: blur(20px);
+            -webkit-backdrop-filter: blur(20px);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            border-radius: var(--radius-xl);
+            padding: 24px;
+            transition: all var(--transition-normal);
+        }
+
+        .chart-card:hover {
+            border-color: rgba(255, 255, 255, 0.2);
+            box-shadow: var(--shadow-lg);
+        }
+
+        .chart-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 24px;
+            padding-bottom: 16px;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+        }
+
+        .chart-header h3 {
+            font-size: 20px;
+            font-weight: 600;
+            color: var(--text-primary);
+            margin-bottom: 4px;
+        }
+
+        .chart-header p {
+            font-size: 13px;
+            color: var(--text-secondary);
+        }
+
+        .chart-controls {
+            display: flex;
+            gap: 8px;
+        }
+
+        .chart-btn {
+            width: 40px;
+            height: 40px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background: rgba(255, 255, 255, 0.05);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            border-radius: var(--radius-sm);
+            color: var(--text-secondary);
+            cursor: pointer;
+            transition: all var(--transition-fast);
+            font-size: 16px;
+        }
+
+        .chart-btn:hover {
+            background: rgba(255, 255, 255, 0.1);
+            color: var(--text-primary);
+        }
+
+        .chart-btn.active {
+            background: var(--gradient-blue);
+            border-color: var(--accent-blue);
+            color: white;
+            box-shadow: 0 4px 12px rgba(59, 130, 246, 0.3);
+        }
+
+        .clear-btn {
+            width: 40px;
+            height: 40px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background: rgba(239, 68, 68, 0.1);
+            border: 1px solid rgba(239, 68, 68, 0.3);
+            border-radius: var(--radius-sm);
+            color: var(--accent-red);
+            cursor: pointer;
+            transition: all var(--transition-fast);
+            font-size: 14px;
+        }
+
+        .clear-btn:hover {
+            background: rgba(239, 68, 68, 0.2);
+            transform: scale(1.05);
+        }
+
+        .chart-container {
+            position: relative;
+            height: 300px;
+        }
+
+        /* Activity Log */
+        .activity-list {
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+            max-height: 300px;
+            overflow-y: auto;
+            padding-right: 8px;
+        }
+
+        .activity-list::-webkit-scrollbar {
+            width: 6px;
+        }
+
+        .activity-list::-webkit-scrollbar-track {
+            background: rgba(255, 255, 255, 0.03);
+            border-radius: 999px;
+        }
+
+        .activity-list::-webkit-scrollbar-thumb {
+            background: rgba(255, 255, 255, 0.1);
+            border-radius: 999px;
+        }
+
+        .activity-list::-webkit-scrollbar-thumb:hover {
+            background: rgba(255, 255, 255, 0.15);
+        }
+
+        .activity-item {
+            display: flex;
+            gap: 12px;
+            padding: 12px;
+            background: rgba(255, 255, 255, 0.03);
+            border-radius: var(--radius-md);
+            border-left: 3px solid var(--accent-blue);
+            transition: all var(--transition-fast);
+            animation: slideIn 0.3s ease;
+        }
+
+        @keyframes slideIn {
+            from {
+                opacity: 0;
+                transform: translateX(-20px);
+            }
+
+            to {
+                opacity: 1;
+                transform: translateX(0);
+            }
+        }
+
+        .activity-item:hover {
+            background: rgba(255, 255, 255, 0.05);
+        }
+
+        .activity-icon {
+            width: 36px;
+            height: 36px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background: var(--gradient-blue);
+            border-radius: 50%;
+            font-size: 14px;
+            color: white;
+            flex-shrink: 0;
+        }
+
+        .activity-content {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            gap: 4px;
+        }
+
+        .activity-content p {
+            font-size: 14px;
+            color: var(--text-primary);
+            font-weight: 500;
+        }
+
+        .activity-time {
+            font-size: 12px;
+            color: var(--text-muted);
+        }
+
+        /* ===================================
+       FOOTER
+       =================================== */
+        .footer {
+            background: var(--bg-card);
+            backdrop-filter: blur(20px);
+            -webkit-backdrop-filter: blur(20px);
+            border-top: 1px solid rgba(255, 255, 255, 0.1);
+            padding: 32px 0;
+            margin-top: 60px;
+            text-align: center;
+        }
+
+        .footer p {
+            color: var(--text-secondary);
+            font-size: 14px;
+            margin-bottom: 4px;
+        }
+
+        .footer-subtitle {
+            font-size: 13px;
+            color: var(--text-muted);
+        }
+
+        /* Demo Badge */
+        .demo-badge {
+            position: fixed;
+            top: 80px;
+            right: 24px;
+            background: var(--gradient-orange);
+            color: white;
+            padding: 8px 16px;
+            border-radius: var(--radius-lg);
+            font-size: 12px;
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            box-shadow: 0 4px 12px rgba(245, 158, 11, 0.3);
+            z-index: 1000;
+            animation: pulse 2s ease-in-out infinite;
+        }
+
+        /* ===================================
+       RESPONSIVE DESIGN
+       =================================== */
+        @media (max-width: 1024px) {
+            .charts-section {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        @media (max-width: 768px) {
+            .container {
+                padding: 0 16px;
+            }
+
+            .header-content {
+                flex-direction: column;
+                align-items: flex-start;
+            }
+
+            .header-status {
+                width: 100%;
+                justify-content: space-between;
+            }
+
+            .stats-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .card-value .value {
+                font-size: 36px;
+            }
+
+            .chart-container {
+                height: 250px;
+            }
+
+            .main-content {
+                padding: 24px 0;
+            }
+
+            .demo-badge {
+                top: auto;
+                bottom: 24px;
+                right: 24px;
+            }
+
+            .activity-log-btn {
+                bottom: 24px;
+                right: 24px;
+                width: 56px;
+                height: 56px;
+                font-size: 20px;
+            }
+
+            .activity-log-popup {
+                width: calc(100% - 32px);
+                max-width: 400px;
+                left: 50%;
+                right: auto;
+                transform: translate(-50%, -50%) translateY(100vh);
+            }
+
+            .activity-log-popup.active {
+                transform: translate(-50%, -50%);
+                right: auto;
+            }
+        }
+
+        /* ===================================
+       FLOATING ACTIVITY LOG BUTTON
+       =================================== */
+        .activity-log-btn {
+            position: fixed;
+            bottom: 32px;
+            right: 32px;
+            width: 64px;
+            height: 64px;
+            background: var(--gradient-blue);
+            border: none;
+            border-radius: 50%;
+            color: white;
+            font-size: 24px;
+            cursor: pointer;
+            box-shadow: 0 8px 24px rgba(59, 130, 246, 0.4);
+            transition: all var(--transition-normal);
+            z-index: 999;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .activity-log-btn:hover {
+            transform: scale(1.1);
+            box-shadow: 0 12px 32px rgba(59, 130, 246, 0.6);
+        }
+
+        .activity-log-btn:active {
+            transform: scale(0.95);
+        }
+
+        .activity-badge {
+            position: absolute;
+            top: 8px;
+            right: 8px;
+            min-width: 20px;
+            height: 20px;
+            background: var(--accent-red);
+            color: white;
+            border-radius: 999px;
+            font-size: 11px;
+            font-weight: 700;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 0 6px;
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.3);
+            animation: bounce 2s ease-in-out infinite;
+        }
+
+        @keyframes bounce {
+
+            0%,
+            100% {
+                transform: scale(1);
+            }
+
+            50% {
+                transform: scale(1.1);
+            }
+        }
+
+        /* ===================================
+       ACTIVITY LOG POPUP
+       =================================== */
+        .activity-log-popup {
+            position: fixed;
+            top: 50%;
+            right: -400px;
+            transform: translateY(-50%);
+            width: 400px;
+            max-height: 80vh;
+            background: var(--bg-card);
+            backdrop-filter: blur(20px);
+            -webkit-backdrop-filter: blur(20px);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            border-radius: var(--radius-xl);
+            box-shadow: var(--shadow-lg);
+            z-index: 1001;
+            transition: right var(--transition-normal);
+            display: flex;
+            flex-direction: column;
+        }
+
+        .activity-log-popup.active {
+            right: 32px;
+        }
+
+        .popup-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 24px;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+        }
+
+        .popup-header h3 {
+            font-size: 20px;
+            font-weight: 600;
+            color: var(--text-primary);
+            margin-bottom: 4px;
+        }
+
+        .popup-header p {
+            font-size: 13px;
+            color: var(--text-secondary);
+        }
+
+        .popup-actions {
+            display: flex;
+            gap: 8px;
+        }
+
+        .close-btn {
+            width: 40px;
+            height: 40px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background: rgba(255, 255, 255, 0.05);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            border-radius: var(--radius-sm);
+            color: var(--text-secondary);
+            cursor: pointer;
+            transition: all var(--transition-fast);
+            font-size: 16px;
+        }
+
+        .close-btn:hover {
+            background: rgba(255, 255, 255, 0.1);
+            color: var(--text-primary);
+        }
+
+        .activity-log-popup .activity-list {
+            flex: 1;
+            overflow-y: auto;
+            padding: 16px 24px 24px;
+            max-height: calc(80vh - 100px);
+        }
+
+        /* ===================================
+       POPUP OVERLAY
+       =================================== */
+        .popup-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.6);
+            backdrop-filter: blur(4px);
+            -webkit-backdrop-filter: blur(4px);
+            z-index: 1000;
+            opacity: 0;
+            visibility: hidden;
+            transition: all var(--transition-normal);
+        }
+
+        .popup-overlay.active {
+            opacity: 1;
+            visibility: visible;
+        }
+    </style>
+</head>
+
+<body>
+    <!-- Demo Badge -->
+    <div class="demo-badge">
+        <i class="fas fa-flask"></i> Demo Mode
+    </div>
+
+    <!-- Background Gradient -->
+    <div class="bg-gradient"></div>
+    <div class="bg-pattern"></div>
+
+    <!-- Header -->
+    <header class="header">
+        <div class="container">
+            <div class="header-content">
+                <div class="logo">
+                    <i class="fas fa-seedling"></i>
+                    <span>Agrimoist</span>
+                </div>
+                <div class="header-status">
+                    <div class="connection-status" id="connectionStatus">
+                        <div class="status-dot"></div>
+                        <span>Simulated</span>
+                    </div>
+                    <div class="last-update">
+                        <i class="far fa-clock"></i>
+                        <span id="headerLastUpdate">—</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <!-- Main Content -->
+    <main class="main-content">
+        <div class="container">
+
+            <!-- Stats Grid -->
+            <div class="stats-grid">
+
+                <!-- Moisture Card -->
+                <div class="stat-card moisture-card">
+                    <div class="card-header">
+                        <div class="card-icon moisture-icon">
+                            <i class="fas fa-droplet"></i>
+                        </div>
+                        <div class="card-title">
+                            <h3>Soil Moisture</h3>
+                            <p>Current Level</p>
+                        </div>
+                    </div>
+                    <div class="card-value">
+                        <span id="moistureValue" class="value">—</span>
+                        <span class="unit">units</span>
+                    </div>
+                    <div class="card-footer">
+                        <div class="moisture-bar">
+                            <div class="moisture-fill" id="moistureFill"></div>
+                        </div>
+                        <div class="moisture-status" id="moistureStatus">
+                            <i class="fas fa-circle-info"></i>
+                            <span>Initializing simulation...</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Pump Status Card -->
+                <div class="stat-card pump-card">
+                    <div class="card-header">
+                        <div class="card-icon pump-icon">
+                            <i class="fas fa-water"></i>
+                        </div>
+                        <div class="card-title">
+                            <h3>Pump Status</h3>
+                            <p>Current State</p>
+                        </div>
+                    </div>
+                    <div class="card-value">
+                        <div class="pump-status-display" id="pumpStatusDisplay">
+                            <div class="pump-indicator" id="pumpIndicator">
+                                <i class="fas fa-power-off"></i>
+                            </div>
+                            <span id="pumpValue" class="value">—</span>
+                        </div>
+                    </div>
+                    <div class="card-footer">
+                        <div class="pump-info" id="pumpInfo">
+                            <i class="fas fa-circle-info"></i>
+                            <span>Initializing simulation...</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- System Info Card -->
+                <div class="stat-card info-card">
+                    <div class="card-header">
+                        <div class="card-icon info-icon">
+                            <i class="fas fa-microchip"></i>
+                        </div>
+                        <div class="card-title">
+                            <h3>System Info</h3>
+                            <p>Simulation Status</p>
+                        </div>
+                    </div>
+                    <div class="card-body">
+                        <div class="info-item">
+                            <i class="fas fa-server"></i>
+                            <div class="info-text">
+                                <span class="info-label">Mode</span>
+                                <span class="info-value">Demo Simulation</span>
+                            </div>
+                        </div>
+                        <div class="info-item">
+                            <i class="fas fa-clock"></i>
+                            <div class="info-text">
+                                <span class="info-label">Update Interval</span>
+                                <span class="info-value">2 seconds</span>
+                            </div>
+                        </div>
+                        <div class="info-item">
+                            <i class="fas fa-chart-line"></i>
+                            <div class="info-text">
+                                <span class="info-label">Data Points</span>
+                                <span class="info-value" id="dataPoints">0</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+            </div>
+
+            <!-- Charts Section -->
+            <div class="charts-section">
+
+                <!-- Main Chart - Full Width -->
+                <div class="chart-card main-chart">
+                    <div class="chart-header">
+                        <div>
+                            <h3>Moisture Trend</h3>
+                            <p>Simulated real-time monitoring (last 30 readings)</p>
+                        </div>
+                        <div class="chart-controls">
+                            <button class="chart-btn active" id="btnLine">
+                                <i class="fas fa-chart-line"></i>
+                            </button>
+                            <button class="chart-btn" id="btnArea">
+                                <i class="fas fa-chart-area"></i>
+                            </button>
+                        </div>
+                    </div>
+                    <div class="chart-container">
+                        <canvas id="moistureChart"></canvas>
+                    </div>
+                </div>
+
+            </div>
+
+            <!-- Floating Activity Log Button -->
+            <button class="activity-log-btn" id="activityLogBtn">
+                <i class="fas fa-bell"></i>
+                <span class="activity-badge" id="activityBadge">0</span>
+            </button>
+
+            <!-- Activity Log Popup -->
+            <div class="activity-log-popup" id="activityLogPopup">
+                <div class="popup-header">
+                    <div>
+                        <h3>Activity Log</h3>
+                        <p>Simulated events</p>
+                    </div>
+                    <div class="popup-actions">
+                        <button class="clear-btn" id="clearLog">
+                            <i class="fas fa-trash-alt"></i>
+                        </button>
+                        <button class="close-btn" id="closePopup">
+                            <i class="fas fa-times"></i>
+                        </button>
+                    </div>
+                </div>
+                <div class="activity-list" id="activityList">
+                    <div class="activity-item">
+                        <div class="activity-icon">
+                            <i class="fas fa-circle-info"></i>
+                        </div>
+                        <div class="activity-content">
+                            <p>Demo simulation initialized</p>
+                            <span class="activity-time">Just now</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Popup Overlay -->
+            <div class="popup-overlay" id="popupOverlay"></div>
+
+        </div>
+    </main>
+
+    <!-- Footer -->
+    <footer class="footer">
+        <div class="container">
+            <p>&copy; 2026 Agrimoist Dashboard - Smart Irrigation Monitoring System</p>
+            <p class="footer-subtitle">Project Akhir Pemrograman Dasar - Demo Simulation</p>
+        </div>
+    </footer>
+
+    <script>
+        // ===================================
+        // SIMULATION CONFIGURATION
+        // ===================================
+        const SIMULATION_CONFIG = {
+            moistureMin: 200,
+            moistureMax: 900,
+            dryThreshold: 600,
+            wetThreshold: 400,
+            updateInterval: 2000,
+            moistureChangeRate: 30,
+            pumpWateringTime: 10000, // 10 seconds
+            pumpCooldown: 15000 // 15 seconds
+        };
+
+        // ===================================
+        // CHART CONFIGURATION
+        // ===================================
+        const ctx = document.getElementById('moistureChart').getContext('2d');
+        const maxPoints = 30;
+        let labels = [];
+        let dataPoints = [];
+
+        const chartConfig = {
+            type: 'line',
+            data: {
+                labels: labels,
+                datasets: [{
+                    label: 'Moisture Level',
+                    data: dataPoints,
+                    borderColor: '#3b82f6',
+                    backgroundColor: function (context) {
+                        const chart = context.chart;
+                        const { ctx, chartArea } = chart;
+                        if (!chartArea) return null;
+
+                        const gradient = ctx.createLinearGradient(0, chartArea.bottom, 0, chartArea.top);
+                        gradient.addColorStop(0, 'rgba(59, 130, 246, 0.0)');
+                        gradient.addColorStop(0.5, 'rgba(59, 130, 246, 0.2)');
+                        gradient.addColorStop(1, 'rgba(59, 130, 246, 0.4)');
+                        return gradient;
+                    },
+                    fill: true,
+                    tension: 0.4,
+                    borderWidth: 3,
+                    pointRadius: 4,
+                    pointHoverRadius: 6,
+                    pointBackgroundColor: '#3b82f6',
+                    pointBorderColor: '#fff',
+                    pointBorderWidth: 2,
+                }]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                animation: {
+                    duration: 750,
+                    easing: 'easeInOutQuart'
+                },
+                interaction: {
+                    intersect: false,
+                    mode: 'index'
+                },
+                plugins: {
+                    legend: {
+                        display: false
+                    },
+                    tooltip: {
+                        backgroundColor: 'rgba(15, 23, 42, 0.9)',
+                        titleColor: '#f1f5f9',
+                        bodyColor: '#cbd5e1',
+                        borderColor: 'rgba(59, 130, 246, 0.5)',
+                        borderWidth: 1,
+                        padding: 12,
+                        displayColors: false,
+                        callbacks: {
+                            label: function (context) {
+                                return 'Moisture: ' + context.parsed.y + ' units';
+                            }
+                        }
+                    }
+                },
+                scales: {
+                    y: {
+                        beginAtZero: true,
+                        max: 1000,
+                        grid: {
+                            color: 'rgba(255, 255, 255, 0.05)',
+                            drawBorder: false
+                        },
+                        ticks: {
+                            color: '#94a3b8',
+                            font: {
+                                size: 12
+                            }
+                        }
+                    },
+                    x: {
+                        grid: {
+                            display: false,
+                            drawBorder: false
+                        },
+                        ticks: {
+                            color: '#94a3b8',
+                            font: {
+                                size: 11
+                            },
+                            maxRotation: 0,
+                            autoSkip: true,
+                            maxTicksLimit: 10
+                        }
+                    }
+                }
+            }
+        };
+
+        const chart = new Chart(ctx, chartConfig);
+
+        // ===================================
+        // SIMULATION STATE
+        // ===================================
+        let currentMoisture = 450;
+        let pumpStatus = 'OFF';
+        let isPumpCoolingDown = false;
+        let activities = [];
+
+        // ===================================
+        // ACTIVITY LOG
+        // ===================================
+        function addActivity(message, type = 'info') {
+            const now = new Date();
+            const timeStr = now.toLocaleTimeString('en-US', { hour: '2-digit', minute: '2-digit' });
+
+            const activity = {
+                message,
+                type,
+                time: timeStr,
+                timestamp: now.getTime()
+            };
+
+            activities.unshift(activity);
+            if (activities.length > 20) { // Increased limit
+                activities.pop();
+            }
+
+            renderActivities();
+            updateActivityBadge();
+        }
+
+        function renderActivities() {
+            const activityList = document.getElementById('activityList');
+            activityList.innerHTML = '';
+
+            activities.forEach(activity => {
+                const item = document.createElement('div');
+                item.className = 'activity-item';
+
+                let iconClass = 'fa-circle-info';
+                let iconColor = '#3b82f6';
+
+                if (activity.type === 'success') {
+                    iconClass = 'fa-circle-check';
+                    iconColor = '#10b981';
+                } else if (activity.type === 'warning') {
+                    iconClass = 'fa-triangle-exclamation';
+                    iconColor = '#f59e0b';
+                } else if (activity.type === 'error') {
+                    iconClass = 'fa-circle-xmark';
+                    iconColor = '#ef4444';
+                }
+
+                item.innerHTML = `
+          <div class="activity-icon" style="background: linear-gradient(135deg, ${iconColor}, ${iconColor}dd);">
+            <i class="fas ${iconClass}"></i>
+          </div>
+          <div class="activity-content">
+            <p>${activity.message}</p>
+            <span class="activity-time">${activity.time}</span>
+          </div>
+        `;
+
+                activityList.appendChild(item);
+            });
+        }
+
+        document.getElementById('clearLog').addEventListener('click', () => {
+            activities = [];
+            renderActivities();
+            addActivity('Activity log cleared', 'info');
+        });
+
+        // ===================================
+        // UI UPDATE FUNCTIONS
+        // ===================================
+        function updateUI() {
+            const moistureEl = document.getElementById('moistureValue');
+            const pumpEl = document.getElementById('pumpValue');
+            const headerLastUpdate = document.getElementById('headerLastUpdate');
+            const dataPointsEl = document.getElementById('dataPoints');
+
+            // Update moisture value
+            moistureEl.textContent = Math.round(currentMoisture);
+            updateMoistureBar(currentMoisture);
+            updateMoistureStatus(currentMoisture);
+
+            // Update pump status
+            pumpEl.textContent = pumpStatus;
+            updatePumpIndicator(pumpStatus);
+            updatePumpInfo(pumpStatus);
+
+            // Update timestamp
+            const now = new Date();
+            headerLastUpdate.textContent = now.toLocaleTimeString('en-US', {
+                hour: '2-digit',
+                minute: '2-digit',
+                second: '2-digit'
+            });
+
+            // Update chart
+            const label = now.toLocaleTimeString('en-US', {
+                hour: '2-digit',
+                minute: '2-digit',
+                second: '2-digit'
+            });
+
+            labels.push(label);
+            dataPoints.push(Math.round(currentMoisture));
+
+            if (labels.length > maxPoints) {
+                labels.shift();
+                dataPoints.shift();
+            }
+
+            chart.update('none');
+            dataPointsEl.textContent = dataPoints.length;
+        }
+
+        function updateMoistureBar(moisture) {
+            const moistureFill = document.getElementById('moistureFill');
+            const maxMoisture = 1023;
+            const percentage = Math.min((moisture / maxMoisture) * 100, 100);
+            moistureFill.style.width = percentage + '%';
+        }
+
+        function updateMoistureStatus(moisture) {
+            const moistureStatus = document.getElementById('moistureStatus');
+
+            let statusText = '';
+            let iconClass = 'fa-circle-info';
+
+            if (moisture < 300) {
+                statusText = 'Very Wet - Optimal moisture';
+                iconClass = 'fa-circle-check';
+            } else if (moisture < SIMULATION_CONFIG.dryThreshold) {
+                statusText = 'Good - Moisture level normal';
+                iconClass = 'fa-circle-check';
+            } else if (moisture < 800) {
+                statusText = 'Dry - Watering may be needed';
+                iconClass = 'fa-triangle-exclamation';
+            } else {
+                statusText = 'Very Dry - Watering required!';
+                iconClass = 'fa-circle-xmark';
+            }
+
+            moistureStatus.innerHTML = `
+        <i class="fas ${iconClass}"></i>
+        <span>${statusText}</span>
+      `;
+        }
+
+        function updatePumpIndicator(pump) {
+            const pumpIndicator = document.getElementById('pumpIndicator');
+
+            if (pump === 'ON') {
+                pumpIndicator.classList.add('active');
+                pumpIndicator.innerHTML = '<i class="fas fa-fan"></i>';
+            } else {
+                pumpIndicator.classList.remove('active');
+                pumpIndicator.innerHTML = '<i class="fas fa-power-off"></i>';
+            }
+        }
+
+        function updatePumpInfo(pump) {
+            const pumpInfo = document.getElementById('pumpInfo');
+
+            if (pump === 'ON') {
+                pumpInfo.innerHTML = `
+          <i class="fas fa-circle-check"></i>
+          <span>Pump is actively watering</span>
+        `;
+            } else if (isPumpCoolingDown) {
+                pumpInfo.innerHTML = `
+          <i class="fas fa-clock"></i>
+          <span>Pump cooling down...</span>
+        `;
+            } else {
+                pumpInfo.innerHTML = `
+          <i class="fas fa-circle-info"></i>
+          <span>Pump is in standby mode</span>
+        `;
+            }
+        }
+
+        // ===================================
+        // SIMULATION LOGIC
+        // ===================================
+        function simulateMoisture() {
+            // Natural moisture decrease over time (evaporation)
+            if (pumpStatus === 'OFF') {
+                currentMoisture += Math.random() * SIMULATION_CONFIG.moistureChangeRate;
+            } else {
+                // Pump is watering - moisture decreases
+                currentMoisture -= Math.random() * (SIMULATION_CONFIG.moistureChangeRate * 2);
+            }
+
+            // Keep within bounds
+            currentMoisture = Math.max(SIMULATION_CONFIG.moistureMin, Math.min(SIMULATION_CONFIG.moistureMax, currentMoisture));
+
+            // Auto pump control
+            if (!isPumpCoolingDown) {
+                if (currentMoisture > SIMULATION_CONFIG.dryThreshold && pumpStatus === 'OFF') {
+                    // Start pump
+                    pumpStatus = 'ON';
+                    addActivity('Moisture level critical - Pump started automatically', 'warning');
+
+                    // Stop pump after watering time
+                    setTimeout(() => {
+                        pumpStatus = 'OFF';
+                        isPumpCoolingDown = true;
+                        addActivity('Watering cycle completed - Pump stopped', 'success');
+
+                        // Cooldown period
+                        setTimeout(() => {
+                            isPumpCoolingDown = false;
+                            addActivity('Pump ready for next cycle', 'info');
+                        }, SIMULATION_CONFIG.pumpCooldown);
+                    }, SIMULATION_CONFIG.pumpWateringTime);
+                }
+            }
+
+            updateUI();
+        }
+
+        // ===================================
+        // CHART TYPE TOGGLE
+        // ===================================
+        document.getElementById('btnLine').addEventListener('click', function () {
+            if (chart.config.type !== 'line') {
+                chart.config.type = 'line';
+                chart.data.datasets[0].fill = true;
+                chart.update();
+
+                document.getElementById('btnLine').classList.add('active');
+                document.getElementById('btnArea').classList.remove('active');
+            }
+        });
+
+        document.getElementById('btnArea').addEventListener('click', function () {
+            if (chart.config.type !== 'bar') {
+                chart.config.type = 'bar';
+                chart.data.datasets[0].fill = false;
+                chart.data.datasets[0].backgroundColor = '#3b82f6';
+                chart.update();
+
+                document.getElementById('btnArea').classList.add('active');
+                document.getElementById('btnLine').classList.remove('active');
+            }
+        });
+
+        // ===================================
+        // FLOATING ACTIVITY LOG POPUP
+        // ===================================
+        const activityLogBtn = document.getElementById('activityLogBtn');
+        const activityLogPopup = document.getElementById('activityLogPopup');
+        const popupOverlay = document.getElementById('popupOverlay');
+        const closePopupBtn = document.getElementById('closePopup');
+        const activityBadge = document.getElementById('activityBadge');
+
+        function openActivityLog() {
+            activityLogPopup.classList.add('active');
+            popupOverlay.classList.add('active');
+            document.body.style.overflow = 'hidden';
+
+            // Reset badge when opened
+            activityBadge.textContent = '0';
+            activityBadge.style.display = 'none';
+        }
+
+        function closeActivityLog() {
+            activityLogPopup.classList.remove('active');
+            popupOverlay.classList.remove('active');
+            document.body.style.overflow = '';
+        }
+
+        // Event listeners
+        activityLogBtn.addEventListener('click', openActivityLog);
+        closePopupBtn.addEventListener('click', closeActivityLog);
+        popupOverlay.addEventListener('click', closeActivityLog);
+
+        // Close on ESC key
+        document.addEventListener('keydown', (e) => {
+            if (e.key === 'Escape' && activityLogPopup.classList.contains('active')) {
+                closeActivityLog();
+            }
+        });
+
+        // Update badge counter
+        function updateActivityBadge() {
+            // Count new activities since last open - here we just use length for simplicity in demo
+            // In a real app we might track "read" status
+            const count = activities.length;
+            if (count > 0 && !activityLogPopup.classList.contains('active')) {
+                activityBadge.textContent = count > 99 ? '99+' : count;
+                activityBadge.style.display = 'flex';
+            } else {
+                activityBadge.style.display = 'none';
+            }
+        }
+
+        // ===================================
+        // INITIALIZATION
+        // ===================================
+        console.log('🌱 Agrimoist Dashboard Demo Simulation initialized');
+        addActivity('Demo simulation started successfully', 'success');
+        addActivity('Moisture sensor initialized at ' + Math.round(currentMoisture) + ' units', 'info');
+
+        // Start simulation
+        setInterval(simulateMoisture, SIMULATION_CONFIG.updateInterval);
+        simulateMoisture(); // Initial update
+    </script>
+</body>
+
+</html>
